@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNN Designer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23111113%22/%3E%3Crect x=%221%22 y=%221%22 width=%2262%22 height=%2262%22 rx=%2213%22 fill=%22none%22 stroke=%22%23FF4D2A%22 stroke-opacity=%22.55%22 stroke-width=%222%22/%3E%3Cg stroke=%22%23FF4D2A%22 stroke-opacity=%22.6%22 stroke-width=%221.6%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M15 23L32 14M15 23L32 32M15 23L32 50M15 41L32 14M15 41L32 32M15 41L32 50M32 14L49 32M32 32L49 32M32 50L49 32%22/%3E%3C/g%3E%3Cg fill=%22%23e4e4e7%22%3E%3Ccircle cx=%2215%22 cy=%2223%22 r=%225%22/%3E%3Ccircle cx=%2215%22 cy=%2241%22 r=%225%22/%3E%3C/g%3E%3Cg fill=%22%23FF4D2A%22%3E%3Ccircle cx=%2232%22 cy=%2214%22 r=%225%22/%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%225%22/%3E%3Ccircle cx=%2232%22 cy=%2250%22 r=%225%22/%3E%3Ccircle cx=%2249%22 cy=%2232%22 r=%226%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        dot: ['Silkscreen', 'monospace'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+      }
+    }
+  }
+}
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body {
+  background: radial-gradient(circle at 20% 0%, #3a2e28 0%, #1d1a19 45%, #121110 100%);
+  color: #f4f4f5;
+  min-height: 100vh;
+}
+.card {
+  background: #111113;
+  border: 1px solid rgba(39, 39, 42, 0.95);
+  box-shadow: 0 18px 35px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+}
+.dot-matrix-bg {
+  background-color: #0b0b0d;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.glow {
+  box-shadow: 0 0 10px rgba(255, 77, 42, 0.75);
+}
+.lbl {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+.inp {
+  background: #18181b;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: #f4f4f5;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.inp:focus {
+  outline: none;
+  border-color: #FF4D2A;
+}
+.btn {
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  background: #18181b;
+  color: #e4e4e7;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.btn:hover {
+  border-color: #FF4D2A;
+  color: #FF4D2A;
+}
+.btn-o {
+  background: #FF4D2A;
+  border-color: #FF4D2A;
+  color: #111;
+  font-weight: 700;
+}
+.btn-o:hover {
+  color: #111;
+  filter: brightness(1.1);
+}
+.chip {
+  border: 1px solid #3f3f46;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  cursor: pointer;
+  background: #18181b;
+  transition: all 0.15s;
+  user-select: none;
+}
+* { scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; width: 0; height: 0; }
+#tasks .chip{padding:5px 2px;text-align:center;font-size:10.5px}
+#codeStrip { display: none; }
+@media (min-width: 1024px) {
+  main { grid-template-columns: 300px minmax(0, 1fr) 48px !important; }
+  body.code-open main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) !important; }
+  body.code-open #settings { display: none; }
+  #codeFull { display: none; }
+  body.code-open #codeFull { display: flex; animation: fadeIn 0.3s ease; }
+  #codeStrip { display: flex; }
+  body.code-open #codeStrip { display: none; }
+  body:not(.code-open) #codeSection { padding: 0; }
+  body.code-open #code { font-size: 13px; line-height: 1.6; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+#codeStrip:hover { background: #18181b; }
+#codeStrip:hover span { color: #FF4D2A; }
+.chip:hover {
+  border-color: #71717a;
+}
+.chip.on {
+  background: #FF4D2A;
+  border-color: #FF4D2A;
+  color: #111;
+  font-weight: 700;
+}
+.tab-btn {
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 6px;
+  color: #a1a1aa;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn.active {
+  background: #27272a;
+  color: #FF4D2A;
+  font-weight: 700;
+}
+pre {
+  white-space: pre;
+  overflow-x: auto;
+}
+.edge {
+  stroke-dasharray: 3 7;
+  animation: flow 1.6s linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -20; }
+}
+.nd {
+  cursor: grab;
+  touch-action: none;
+}
+.nd:active {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge { animation: none; }
+}
+/* Syntax highlighting */
+.k { color: #FF4D2A; font-weight: 600; }
+.s { color: #86efac; }
+.n { color: #fcd34d; }
+.c { color: #71717a; font-style: italic; }
+.f { color: #93c5fd; }
+
+/* Custom range slider */
+input[type=range] {
+  -webkit-appearance: none;
+  background: transparent;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #27272a;
+  border-radius: 2px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: #FF4D2A;
+  margin-top: -5px;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(255, 77, 42, 0.6);
+}
+</style>
+</head>
+<body class="font-mono antialiased selection:bg-[#FF4D2A] selection:text-white p-4 lg:p-5 lg:h-[100dvh] lg:min-h-[640px] lg:overflow-hidden">
+<div class="w-full max-w-[1600px] mx-auto lg:h-full flex flex-col gap-4">
+
+  <!-- HEADER + PRESETS -->
+  <header class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 pb-3">
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-9 w-9 shrink-0" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111113"/><rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#FF4D2A" stroke-opacity=".55" stroke-width="2"/><g stroke="#FF4D2A" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"><path d="M15 23L32 14M15 23L32 32M15 23L32 50M15 41L32 14M15 41L32 32M15 41L32 50M32 14L49 32M32 32L49 32M32 50L49 32"/></g><g fill="#e4e4e7"><circle cx="15" cy="23" r="5"/><circle cx="15" cy="41" r="5"/></g><g fill="#FF4D2A"><circle cx="32" cy="14" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="32" cy="50" r="5"/><circle cx="49" cy="32" r="6"/></g></svg>
+        <h1 class="font-dot text-2xl tracking-wider text-white">DNN DESIGNER</h1>
+      </div>
+    </div>
+
+    <!-- QUICK PRESETS -->
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-[10px] uppercase tracking-widest text-zinc-500 mr-1">Presets:</span>
+      <button class="btn text-[11px]" data-preset="titanic">Titanic (Binary)</button>
+      <button class="btn text-[11px]" data-preset="mnist">MNIST (10-Class)</button>
+      <button class="btn text-[11px]" data-preset="housing">Housing (Reg)</button>
+      <button class="btn text-[11px]" data-preset="xor">XOR (Minimal)</button>
+      <button class="btn text-[11px]" id="save">Save</button>
+      <div class="relative">
+        <button class="btn text-[11px]" id="savedBtn">Saved</button>
+        <div id="savedPanel" class="hidden absolute right-0 top-full mt-2 w-[min(380px,90vw)] max-h-[60vh] overflow-y-auto z-30 card rounded-xl p-3 space-y-3 shadow-2xl">
+          <div class="flex gap-2">
+            <button class="btn text-[11px]" id="exportJson">Export JSON</button>
+            <button class="btn text-[11px]" id="importJsonBtn">Import JSON</button>
+            <input type="file" id="importJsonFile" accept=".json" class="hidden">
+          </div>
+          <div id="saved" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)_410px] gap-4 lg:flex-1 lg:min-h-0">
+    <!-- LEFT SIDEBAR: ARCHITECTURE CONTROLS -->
+    <section id="settings" class="card rounded-2xl p-4 flex flex-col gap-3 lg:min-h-0 lg:overflow-hidden">
+      <!-- 01 TASK -->
+      <div>
+        <div class="lbl mb-2"><span class="text-zinc-500 mr-1.5">01</span>What do we predict?</div>
+        <div class="grid grid-cols-3 gap-1" id="tasks"></div>
+        <div id="classesRow" class="mt-3 hidden">
+          <div class="text-[10px] text-zinc-400 mb-1 uppercase tracking-wider">Number of classes</div>
+          <input id="classes" type="number" min="3" max="1000" value="3" class="inp">
+        </div>
+      </div>
+
+      <!-- 02 INPUT / OUTPUT -->
+      <div>
+        <div class="lbl mb-1.5"><span class="text-zinc-500 mr-1.5">02</span>Input / Output</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <div><div class="text-[9px] text-zinc-500 mb-0.5">FEATURES IN</div><input id="inputs" type="number" min="1" max="4096" value="29" class="inp !px-1.5"></div>
+          <div><div class="text-[9px] text-zinc-500 mb-0.5">UNITS OUT</div><input id="outUnits" class="inp !px-1.5 opacity-70" disabled></div>
+          <div><div class="text-[9px] text-zinc-500 mb-0.5">OUT ACTIVATION</div><select id="outAct" class="inp !px-1.5"></select></div>
+        </div>
+      </div>
+
+      <!-- 03 HIDDEN LAYERS -->
+      <div class="flex flex-col lg:flex-1 lg:min-h-0">
+        <div class="flex items-center justify-between mb-2">
+          <div class="lbl"><span class="text-zinc-500 mr-1.5">03</span>Hidden layers</div>
+          <button class="btn btn-o" id="add">+ Add Layer</button>
+        </div>
+        <div id="layers" class="space-y-2 lg:flex-1 lg:min-h-0 lg:overflow-y-auto"></div>
+      </div>
+
+      <!-- 05 TRAINING HYPERPARAMETERS -->
+      <div>
+        <div class="lbl mb-2"><span class="text-zinc-500 mr-1.5">04</span>Training config</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="text-[10px] text-zinc-500 mb-1">optimizer</div>
+            <select id="opt" class="inp">
+              <option value="adam">Adam</option>
+              <option value="sgd">SGD</option>
+              <option value="rmsprop">RMSprop</option>
+              <option value="adamw">AdamW</option>
+            </select>
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500 mb-1">learning_rate</div>
+            <input id="lr" type="number" step="0.0001" min="0.00001" max="1" value="0.001" class="inp">
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500 mb-1">loss</div>
+            <select id="loss" class="inp"></select>
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500 mb-1">epochs / batch</div>
+            <div class="grid grid-cols-2 gap-1">
+              <input id="epochs" type="number" min="1" value="50" class="inp !px-1.5 text-center" title="Epochs">
+              <input id="batch" type="number" min="1" value="32" class="inp !px-1.5 text-center" title="Batch size">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPOLOGY + CODE -->
+
+      <!-- 06 NETWORK VISUALIZER + LIVE FORWARD PASS -->
+      <section class="card rounded-2xl p-4 relative flex flex-col lg:min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <div class="lbl flex items-center gap-2">
+              <span><span class="text-zinc-500 mr-1.5">05</span>Topology</span>
+              <span class="normal-case tracking-normal text-[11px] text-zinc-500 hidden sm:inline">· drag the neurons, hover for shape</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="text-right">
+              <div class="font-dot text-sm tracking-widest">
+                <span id="params" class="text-[#FF4D2A]">0</span> PARAMS
+              </div>
+              <div id="memEst" class="text-[10px] text-zinc-500">0.0 KB (FP32)</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="warn" class="hidden mb-3 text-xs rounded-lg border border-[#FF4D2A]/60 bg-[#FF4D2A]/10 p-2.5 space-y-1"></div>
+
+        <!-- SVG GRAPH CANVAS -->
+        <div class="relative min-h-[360px] lg:min-h-0 lg:flex-1 rounded-xl border border-zinc-800/90 dot-matrix-bg">
+          <svg id="net" class="w-full h-full block" viewBox="0 0 620 520"></svg>
+          <!-- HOVER INSPECTOR TOOLTIP -->
+          <div id="tooltip" class="pointer-events-none hidden absolute top-3 right-3 bg-[#111113]/95 border border-zinc-700 rounded-lg px-3 py-2 text-[11px] shadow-xl backdrop-blur-sm">
+            <div id="ttTitle" class="font-dot text-[#FF4D2A] text-xs mb-0.5"></div>
+            <div id="ttBody" class="text-zinc-300 space-y-0.5"></div>
+          </div>
+        </div>
+
+        </section>
+
+      <!-- 07 CODE SYNTHESIZER (KERAS / PYTORCH) -->
+      <section id="codeSection" class="card rounded-2xl p-4 flex flex-col min-h-[420px] lg:min-h-0 overflow-hidden">
+        <button id="codeStrip" class="h-full w-full flex-col items-center gap-4 pt-5 cursor-pointer rounded-2xl transition-colors" title="Open code">
+          <span class="text-zinc-400 text-sm">‹</span>
+          <span class="font-dot text-xs tracking-[0.3em] uppercase text-zinc-300 transition-colors" style="writing-mode: vertical-rl; transform: rotate(180deg);"><span class="text-zinc-500">06</span>&nbsp;&nbsp;Code</span>
+        </button>
+        <div id="codeFull" class="flex flex-col flex-1 min-h-0">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="lbl"><span class="text-zinc-500 mr-1.5">06</span>Code</div>
+            <div class="flex bg-[#18181b] border border-zinc-800 rounded-lg p-0.5">
+              <button class="tab-btn active" data-fw="keras">Keras</button>
+              <button class="tab-btn" data-fw="pytorch">PyTorch</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn hidden lg:block" id="expandCode">Collapse ›</button>
+            <button class="btn" id="downloadPy">↓ model.py</button>
+            <button class="btn btn-o" id="copy">Copy code</button>
+          </div>
+        </div>
+        <pre id="code" class="bg-[#0b0b0c] border border-zinc-800 rounded-xl p-3 text-[11.5px] leading-5 flex-1 min-h-[240px] lg:min-h-0 overflow-auto"></pre>
+        </div>
+      </section>
+
+
+  </main>
+</div>
+
+<script>
+const ACTS = ['relu', 'sigmoid', 'tanh', 'gelu', 'leaky_relu', 'softmax', 'linear'];
+const TASKS = {
+  binary: { name: 'Binary', out: 'sigmoid', loss: ['binary_crossentropy'], metrics: 'accuracy' },
+  multi:  { name: 'Multi-class', out: 'softmax', loss: ['sparse_categorical_crossentropy', 'categorical_crossentropy'], metrics: 'accuracy' },
+  reg:    { name: 'Regression', out: 'linear', loss: ['mse', 'mae', 'huber'], metrics: 'mae' }
+};
+
+const PRESETS = {
+  titanic: { task: 'binary', classes: 3, inputs: 11, layers: [{ u: 32, a: 'relu', drop: 0.2, bn: true }, { u: 16, a: 'relu', drop: 0, bn: false }], outAct: 'sigmoid', opt: 'adam', lr: 0.001, loss: 'binary_crossentropy', epochs: 60, batch: 32 },
+  mnist:   { task: 'multi', classes: 10, inputs: 784, layers: [{ u: 128, a: 'relu', drop: 0.2, bn: true }, { u: 64, a: 'relu', drop: 0.1, bn: false }], outAct: 'softmax', opt: 'adam', lr: 0.001, loss: 'sparse_categorical_crossentropy', epochs: 15, batch: 64 },
+  housing: { task: 'reg', classes: 3, inputs: 13, layers: [{ u: 64, a: 'relu', drop: 0, bn: true }, { u: 32, a: 'relu', drop: 0, bn: false }], outAct: 'linear', opt: 'adamw', lr: 0.005, loss: 'mse', epochs: 100, batch: 32 },
+  xor:     { task: 'binary', classes: 3, inputs: 2, layers: [{ u: 4, a: 'tanh', drop: 0, bn: false }], outAct: 'sigmoid', opt: 'adam', lr: 0.05, loss: 'binary_crossentropy', epochs: 200, batch: 4 }
+};
+
+const S = {
+  fw: 'keras',
+  task: 'binary',
+  classes: 3,
+  inputs: 29,
+  layers: [
+    { u: 16, a: 'relu', drop: 0.2, bn: true },
+    { u: 8, a: 'relu', drop: 0, bn: false }
+  ],
+  outAct: 'sigmoid',
+  opt: 'adam',
+  lr: 0.001,
+  loss: 'binary_crossentropy',
+  epochs: 50,
+  batch: 32
+};
+
+const $ = id => document.getElementById(id);
+const outUnits = () => S.task === 'multi' ? S.classes : 1;
+const opts = (list, v) => list.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${x}</option>`).join('');
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// Mini SVG curve preview for activation function
+function actSparkline(act) {
+  const paths = {
+    relu: 'M2,16 L12,16 L22,4',
+    leaky_relu: 'M2,18 L12,15 L22,4',
+    sigmoid: 'M2,17 C9,17 15,4 22,4',
+    tanh: 'M2,18 C10,18 14,3 22,3',
+    gelu: 'M2,16 C8,17 11,17 14,13 L22,3',
+    softmax: 'M2,17 C11,17 16,12 22,3',
+    linear: 'M2,18 L22,3'
+  };
+  return `<svg width="24" height="20" viewBox="0 0 24 20" class="shrink-0 bg-[#0b0b0c] rounded border border-zinc-800">
+    <line x1="0" y1="10" x2="24" y2="10" stroke="#27272a" stroke-width="1"/>
+    <line x1="12" y1="0" x2="12" y2="20" stroke="#27272a" stroke-width="1"/>
+    <path d="${paths[act] || paths.linear}" fill="none" stroke="#FF4D2A" stroke-width="1.6" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function setTask(t) {
+  S.task = t;
+  S.outAct = TASKS[t].out;
+  S.loss = TASKS[t].loss[0];
+  render();
+}
+
+function renderControls() {
+  $('tasks').innerHTML = Object.entries(TASKS).map(([k, v]) =>
+    `<span class="chip${S.task === k ? ' on' : ''}" data-t="${k}">${v.name}</span>`
+  ).join('');
+  $('classesRow').classList.toggle('hidden', S.task !== 'multi');
+  $('classes').value = S.classes;
+  $('inputs').value = S.inputs;
+  $('outUnits').value = outUnits();
+  $('outAct').innerHTML = opts(ACTS, S.outAct);
+  $('loss').innerHTML = opts(TASKS[S.task].loss, S.loss);
+  $('opt').value = S.opt;
+  $('lr').value = S.lr;
+  $('epochs').value = S.epochs;
+  $('batch').value = S.batch;
+
+  $('layers').innerHTML = S.layers.map((l, i) => `
+    <div class="rounded-xl border border-zinc-800 bg-[#0f0f11] p-2.5 space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold text-zinc-300">Hidden ${i + 1}</span>
+          ${actSparkline(l.a)}
+          <label class="flex items-center gap-1 cursor-pointer select-none text-[10px] text-zinc-400"><input type="checkbox" ${l.bn ? 'checked' : ''} data-bn="${i}" class="accent-[#FF4D2A]"><span>BN</span></label>
+        </div>
+        <span class="flex gap-1">
+          <button class="btn !px-2 !py-0.5" data-up="${i}" title="Move up">↑</button>
+          <button class="btn !px-2 !py-0.5" data-dn="${i}" title="Move down">↓</button>
+          <button class="btn !px-2 !py-0.5 hover:!border-red-500 hover:!text-red-400" data-rm="${i}" title="Remove">×</button>
+        </span>
+      </div>
+      <div class="grid grid-cols-[62px_minmax(0,1fr)_70px] gap-1.5">
+        <div>
+          <div class="text-[9px] text-zinc-500 mb-0.5">UNITS</div>
+          <input type="number" min="1" max="2048" value="${l.u}" class="inp !py-1 !px-1.5" data-u="${i}">
+        </div>
+        <div>
+          <div class="text-[9px] text-zinc-500 mb-0.5">ACTIVATION</div>
+          <select class="inp !py-1 !px-1.5" data-a="${i}">${opts(ACTS, l.a)}</select>
+        </div>
+        <div>
+          <div class="text-[9px] text-zinc-500 mb-0.5">DROPOUT</div>
+          <select class="inp !py-1 !px-1.5" data-drop="${i}">
+            ${[0, 0.1, 0.2, 0.3, 0.5].map(d => `<option value="${d}"${Number(l.drop) === d ? ' selected' : ''}>${d === 0 ? 'Off' : (d * 100) + '%'}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div class="text-xs text-zinc-500 p-2 border border-dashed border-zinc-800 rounded-lg">No hidden layers: single linear/logistic regression layer.</div>';
+}
+
+function calcMetrics() {
+  const sizes = [S.inputs, ...S.layers.map(l => l.u), outUnits()];
+  const rows = [];
+  let tot = 0;
+  for (let i = 1; i < sizes.length; i++) {
+    const denseP = sizes[i - 1] * sizes[i] + sizes[i];
+    let bnP = 0;
+    if (i <= S.layers.length && S.layers[i - 1].bn) {
+      bnP = 4 * sizes[i]; // gamma, beta, moving_mean, moving_variance
+    }
+    const p = denseP + bnP;
+    tot += p;
+    rows.push(`L${i}: ${sizes[i - 1]}×${sizes[i]}+${sizes[i]}${bnP ? `+${bnP}(BN)` : ''} = ${p.toLocaleString()}`);
+  }
+  const kb = (tot * 4) / 1024;
+  const memStr = kb > 1024 ? `${(kb / 1024).toFixed(2)} MB (FP32)` : `${kb.toFixed(1)} KB (FP32)`;
+  return { sizes, tot, rows, memStr };
+}
+
+function warnings() {
+  const w = [];
+  const o = S.outAct;
+  if (S.task === 'binary' && o !== 'sigmoid') w.push(`Binary probability requires output between 0 and 1. "${o}" does not guarantee this — use sigmoid.`);
+  if (S.task === 'multi' && o !== 'softmax') w.push(`Multi-class classification needs softmax so outputs sum to 1.0.`);
+  if (S.task === 'reg' && o !== 'linear') w.push(`Regression targets can be unbounded. "${o}" clips outputs — use linear.`);
+  if (S.task === 'binary' && S.loss !== 'binary_crossentropy') w.push('For binary classification, binary_crossentropy is standard.');
+  if (S.layers.some(l => l.a === 'softmax')) w.push('Using softmax in hidden layers can bottleneck gradients — prefer relu or gelu.');
+  const { tot } = calcMetrics();
+  if (tot > 250000) w.push(`High parameter count (${tot.toLocaleString()}). Ensure enough training samples or increase Dropout.`);
+  return w;
+}
+
+// --- INTERACTIVE GRAPH & FORWARD PASS PULSE ENGINE ---
+let NODES = [], EDGES = [], PULSES = [], DRAG = null, HOVER_NODE = null;
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+function drawNet(sizes) {
+  const W = 620, H = 520, max = 7, n = sizes.length, gx = W / (n + 0.35);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = $('net');
+  svg.innerHTML = '';
+
+  const mk = (tag, at, par) => {
+    const e = document.createElementNS(NS, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    (par || svg).appendChild(e);
+    return e;
+  };
+
+  const gE = mk('g', {});
+  const gP = mk('g', {});
+  const gN = mk('g', {});
+  const gT = mk('g', {});
+
+  NODES = [];
+  EDGES = [];
+  PULSES = [];
+  const cols = [];
+
+  sizes.forEach((sz, i) => {
+    const x = gx * (i + 0.68);
+    const shown = Math.min(sz, max);
+    const dots = sz > max;
+    const slots = shown + (dots ? 1 : 0);
+    const step = Math.min(60, (H - 85) / Math.max(slots, 1));
+    const y0 = H / 2 + 14 - (slots - 1) * step / 2;
+
+    const isInput = i === 0;
+    const isOutput = i === n - 1;
+    const layerCfg = (!isInput && !isOutput) ? S.layers[i - 1] : null;
+    const name = isInput ? 'INPUT' : isOutput ? 'OUTPUT' : `HIDDEN ${i}`;
+    const act = isInput ? '' : (isOutput ? S.outAct : layerCfg.a);
+    const dropRate = layerCfg ? Number(layerCfg.drop) : 0;
+    const hasBN = layerCfg ? layerCfg.bn : false;
+
+    mk('text', { x, y: 24, 'text-anchor': 'middle', fill: '#f4f4f5', 'font-size': 12, 'font-family': 'Silkscreen' }, gT).textContent = name;
+    mk('text', { x, y: 41, 'text-anchor': 'middle', fill: '#a1a1aa', 'font-size': 10.5 }, gT).textContent =
+      `${sz} ${isInput ? 'feat' : 'units'}${act ? ' · ' + act : ''}`;
+
+    if (hasBN || dropRate > 0) {
+      const badgeTxt = [hasBN ? 'BN' : '', dropRate > 0 ? `Drop ${Math.round(dropRate * 100)}%` : ''].filter(Boolean).join(' · ');
+      mk('text', { x, y: 55, 'text-anchor': 'middle', fill: '#FF4D2A', 'font-size': 9.5 }, gT).textContent = badgeTxt;
+    }
+
+    const col = [];
+    let k = 0;
+    for (let j = 0; j < shown; j++) {
+      if (dots && j === shown - 1) {
+        mk('text', { x, y: y0 + k * step + 5, 'text-anchor': 'middle', fill: '#FF4D2A', 'font-size': 18 }, gT).textContent = '⋮';
+        k++;
+      }
+      // Deterministically mark some visual nodes as dropped if dropRate > 0
+      const isDropped = dropRate > 0 && ((j + i) % Math.round(1 / dropRate) === 0);
+      const nd = {
+        layerIdx: i,
+        unitIdx: j,
+        layerName: name,
+        totalUnits: sz,
+        act: act || 'identity',
+        hasBN,
+        dropRate,
+        isDropped,
+        hx: x,
+        hy: y0 + k * step,
+        x: x,
+        y: y0 + k * step,
+        vx: 0,
+        vy: 0,
+        ph: Math.random() * 6.28,
+        glowVal: 0,
+        edges: []
+      };
+
+      nd.el = mk('circle', {
+        r: 17,
+        fill: '#111113',
+        stroke: isInput ? '#a1a1aa' : (isDropped ? '#52525b' : '#FF4D2A'),
+        'stroke-width': isDropped ? 1.4 : 2,
+        'stroke-dasharray': isDropped ? '2 2' : 'none',
+        opacity: isDropped ? 0.55 : 1,
+        class: 'nd'
+      }, gN);
+
+      nd.el.addEventListener('pointerdown', ev => {
+        DRAG = nd;
+        nd.el.setPointerCapture(ev.pointerId);
+        nd.el.setAttribute('fill', '#FF4D2A');
+        ev.preventDefault();
+      });
+
+      nd.el.addEventListener('pointerenter', () => {
+        HOVER_NODE = nd;
+        showTooltip(nd);
+      });
+      nd.el.addEventListener('pointerleave', () => {
+        if (HOVER_NODE === nd) {
+          HOVER_NODE = null;
+          $('tooltip').classList.add('hidden');
+        }
+      });
+
+      col.push(nd);
+      NODES.push(nd);
+      k++;
+    }
+    cols.push(col);
+  });
+
+  for (let i = 0; i < n - 1; i++) {
+    for (const a of cols[i]) {
+      for (const b of cols[i + 1]) {
+        const dimmed = a.isDropped || b.isDropped;
+        const l = mk('line', {
+          stroke: dimmed ? '#52525b' : '#FF4D2A',
+          'stroke-opacity': dimmed ? 0.08 : 0.18,
+          'stroke-width': 1,
+          class: 'edge'
+        }, gE);
+        const e = { l, a, b, layerIdx: i, dimmed };
+        EDGES.push(e);
+        a.edges.push(e);
+        b.edges.push(e);
+      }
+    }
+  }
+
+  svg._pulseLayer = gP;
+}
+
+function showTooltip(nd) {
+  const tt = $('tooltip');
+  tt.classList.remove('hidden');
+  $('ttTitle').textContent = `${nd.layerName} · UNIT #${nd.unitIdx + 1}`;
+  const formula = nd.layerIdx === 0
+    ? `x[${nd.unitIdx}] ∈ ℝ`
+    : `y = ${nd.act}(${nd.hasBN ? 'BN(' : ''}W·x + b${nd.hasBN ? ')' : ''})`;
+  $('ttBody').innerHTML = `
+    <div>Tensor Shape: <span class="text-[#FF4D2A]">(None, ${nd.totalUnits})</span></div>
+    <div>Op: <span class="text-zinc-200">${formula}</span></div>
+    ${nd.isDropped ? '<div class="text-amber-400">Status: Masked by Dropout</div>' : ''}
+  `;
+}
+
+function triggerForwardPass() {
+  const svg = $('net');
+  const gP = svg._pulseLayer;
+  if (!gP) return;
+  const NS = 'http://www.w3.org/2000/svg';
+  const maxLayer = Math.max(...NODES.map(n => n.layerIdx));
+
+  // Spawn light packets across active edges per layer stage
+  EDGES.forEach(e => {
+    if (e.dimmed) return;
+    if (Math.random() > 0.45) return; // keep clean density
+    const dot = document.createElementNS(NS, 'circle');
+    dot.setAttribute('r', '3.4');
+    dot.setAttribute('fill', '#ffffff');
+    dot.setAttribute('filter', 'drop-shadow(0 0 4px #FF4D2A)');
+    gP.appendChild(dot);
+    PULSES.push({
+      el: dot,
+      edge: e,
+      startTime: performance.now() + e.layerIdx * 240,
+      duration: 260
+    });
+  });
+
+  // Light up target nodes sequentially
+  NODES.forEach(nd => {
+    if (nd.isDropped) return;
+    setTimeout(() => {
+      nd.glowVal = 1.0;
+    }, nd.layerIdx * 240);
+  });
+
+}
+
+$('net').addEventListener('pointermove', ev => {
+  if (!DRAG) return;
+  const s = $('net');
+  const p = s.createSVGPoint();
+  p.x = ev.clientX;
+  p.y = ev.clientY;
+  const q = p.matrixTransform(s.getScreenCTM().inverse());
+  DRAG.x = q.x;
+  DRAG.y = q.y;
+  DRAG.vx = DRAG.vy = 0;
+});
+
+addEventListener('pointerup', () => {
+  if (DRAG) {
+    DRAG.el.setAttribute('fill', '#111113');
+    DRAG = null;
+  }
+});
+
+function tick(t) {
+  const nb = new Set();
+  let dx = 0, dy = 0;
+  if (DRAG) {
+    dx = DRAG.x - DRAG.hx;
+    dy = DRAG.y - DRAG.hy;
+    DRAG.edges.forEach(e => nb.add(e.a === DRAG ? e.b : e.a));
+  }
+
+  for (const n of NODES) {
+    if (n !== DRAG) {
+      const k = nb.has(n) ? 0.14 : 0;
+      const w = RM ? 0 : 2.2;
+      const tx = n.hx + Math.sin(t / 850 + n.ph) * w + dx * k;
+      const ty = n.hy + Math.cos(t / 950 + n.ph) * w + dy * k;
+      n.vx = (n.vx + (tx - n.x) * 0.05) * 0.85;
+      n.vy = (n.vy + (ty - n.y) * 0.05) * 0.85;
+      n.x += n.vx;
+      n.y += n.vy;
+    }
+    n.el.setAttribute('cx', n.x);
+    n.el.setAttribute('cy', n.y);
+
+    if (n.glowVal > 0.01 && n !== DRAG) {
+      n.el.setAttribute('fill', `rgba(255, 77, 42, ${n.glowVal.toFixed(2)})`);
+      n.glowVal *= 0.92;
+    } else if (n !== DRAG) {
+      n.el.setAttribute('fill', '#111113');
+    }
+  }
+
+  for (const e of EDGES) {
+    const l = e.l;
+    l.setAttribute('x1', e.a.x);
+    l.setAttribute('y1', e.a.y);
+    l.setAttribute('x2', e.b.x);
+    l.setAttribute('y2', e.b.y);
+    const active = (DRAG && (e.a === DRAG || e.b === DRAG)) || (HOVER_NODE && (e.a === HOVER_NODE || e.b === HOVER_NODE));
+    l.setAttribute('stroke-opacity', active ? 0.85 : (e.dimmed ? 0.07 : 0.17));
+    l.setAttribute('stroke-width', active ? 1.6 : 1);
+  }
+
+  // Animate forward-pass signal packets
+  for (let i = PULSES.length - 1; i >= 0; i--) {
+    const p = PULSES[i];
+    if (t < p.startTime) {
+      p.el.setAttribute('opacity', '0');
+      continue;
+    }
+    const prog = (t - p.startTime) / p.duration;
+    if (prog >= 1) {
+      p.el.remove();
+      PULSES.splice(i, 1);
+      continue;
+    }
+    p.el.setAttribute('opacity', '1');
+    const px = p.edge.a.x + (p.edge.b.x - p.edge.a.x) * prog;
+    const py = p.edge.a.y + (p.edge.b.y - p.edge.a.y) * prog;
+    p.el.setAttribute('cx', px);
+    p.el.setAttribute('cy', py);
+  }
+
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// --- CODE GENERATION (KERAS & PYTORCH) ---
+function genKerasCode() {
+  const lines = [
+    'import tensorflow as tf',
+    'from tensorflow import keras',
+    'from tensorflow.keras import layers',
+    '',
+    '# model',
+    `inputs = keras.Input(shape=(${S.inputs},), name="input_features")`
+  ];
+  let prev = 'inputs';
+  S.layers.forEach((l, i) => {
+    const idx = i + 1;
+    const actPart = (l.a === 'linear' || l.a === 'leaky_relu') ? '' : `, activation="${l.a}"`;
+    lines.push(`x = layers.Dense(${l.u}${actPart}, name="dense_${idx}")(${prev})`);
+    if (l.a === 'leaky_relu') {
+      lines.push(`x = layers.LeakyReLU(negative_slope=0.1, name="leaky_${idx}")(x)`);
+    }
+    if (l.bn) {
+      lines.push(`x = layers.BatchNormalization(name="bn_${idx}")(x)`);
+    }
+    if (Number(l.drop) > 0) {
+      lines.push(`x = layers.Dropout(${l.drop}, name="dropout_${idx}")(x)`);
+    }
+    prev = 'x';
+  });
+
+  const outActPart = (S.outAct === 'linear' || S.outAct === 'leaky_relu') ? '' : `, activation="${S.outAct}"`;
+  lines.push(`outputs = layers.Dense(${outUnits()}${outActPart}, name="predictions")(${prev})`);
+  if (S.outAct === 'leaky_relu') {
+    lines.push(`outputs = layers.LeakyReLU(negative_slope=0.1)(outputs)`);
+  }
+  lines.push('', 'model = keras.Model(inputs=inputs, outputs=outputs, name="dnn_model")', 'model.summary()', '');
+
+  const optMap = { adam: 'Adam', sgd: 'SGD', rmsprop: 'RMSprop', adamw: 'AdamW' };
+  lines.push(
+    '# training',
+    `optimizer = keras.optimizers.${optMap[S.opt]}(learning_rate=${S.lr})`,
+    `model.compile(optimizer=optimizer,`,
+    `              loss="${S.loss}",`,
+    `              metrics=["${TASKS[S.task].metrics}"])`,
+    '',
+    `history = model.fit(`,
+    `    x_train, y_train,`,
+    `    epochs=${S.epochs},`,
+    `    batch_size=${S.batch},`,
+    `    validation_split=0.2`,
+    `)`
+  );
+  return lines.join('\n');
+}
+
+function genPyTorchCode() {
+  const actMap = {
+    relu: 'nn.ReLU()',
+    sigmoid: 'nn.Sigmoid()',
+    tanh: 'nn.Tanh()',
+    gelu: 'nn.GELU()',
+    leaky_relu: 'nn.LeakyReLU(0.1)',
+    softmax: 'nn.Softmax(dim=-1)',
+    linear: 'nn.Identity()'
+  };
+  const lossMap = {
+    binary_crossentropy: 'nn.BCELoss()',
+    sparse_categorical_crossentropy: 'nn.CrossEntropyLoss()',
+    categorical_crossentropy: 'nn.CrossEntropyLoss()',
+    mse: 'nn.MSELoss()',
+    mae: 'nn.L1Loss()',
+    huber: 'nn.HuberLoss()'
+  };
+  const optMap = { adam: 'Adam', sgd: 'SGD', rmsprop: 'RMSprop', adamw: 'AdamW' };
+
+  const seq = [];
+  let inDim = S.inputs;
+  S.layers.forEach(l => {
+    seq.push(`            nn.Linear(${inDim}, ${l.u}),`);
+    if (l.a !== 'linear') seq.push(`            ${actMap[l.a]},`);
+    if (l.bn) seq.push(`            nn.BatchNorm1d(${l.u}),`);
+    if (Number(l.drop) > 0) seq.push(`            nn.Dropout(p=${l.drop}),`);
+    inDim = l.u;
+  });
+  seq.push(`            nn.Linear(${inDim}, ${outUnits()}),`);
+  if (S.outAct !== 'linear' && !(S.task === 'multi' && S.outAct === 'softmax')) {
+    seq.push(`            ${actMap[S.outAct]},`);
+  }
+
+  const lines = [
+    'import torch',
+    'import torch.nn as nn',
+    'from torch.utils.data import DataLoader, TensorDataset',
+    '',
+    '# model',
+    'class DNNModel(nn.Module):',
+    '    def __init__(self):',
+    '        super().__init__()',
+    '        self.net = nn.Sequential(',
+    ...seq,
+    '        )',
+    '',
+    '    def forward(self, x):',
+    '        return self.net(x)',
+    '',
+    'model = DNNModel()',
+    `criterion = ${lossMap[S.loss] || 'nn.MSELoss()'}`,
+    `optimizer = torch.optim.${optMap[S.opt]}(model.parameters(), lr=${S.lr})`,
+    '',
+    '# training',
+    'train_loader = DataLoader(TensorDataset(x_train, y_train), batch_size=' + S.batch + ', shuffle=True)',
+    `for epoch in range(${S.epochs}):`,
+    '    model.train()',
+    '    for xb, yb in train_loader:',
+    '        optimizer.zero_grad()',
+    '        preds = model(xb)',
+    '        loss = criterion(preds, yb)',
+    '        loss.backward()',
+    '        optimizer.step()'
+  ];
+  return lines.join('\n');
+}
+
+function getCode() {
+  return S.fw === 'keras' ? genKerasCode() : genPyTorchCode();
+}
+
+function hl(t) {
+  return esc(t).replace(/(#.*$)|(&quot;.*?&quot;|"[^"\n]*"|'[^'\n]*')|\b(from|import|class|def|return|for|in|super)\b|\b(\d+\.?\d*)\b/gm,
+    (m, c, str, k, n) => c ? `<span class="c">${c}</span>` : str ? `<span class="s">${str}</span>` : k ? `<span class="k">${k}</span>` : `<span class="n">${n}</span>`);
+}
+
+function render() {
+  S.layers.forEach(l => { if (!(l.u > 0)) l.u = 1; });
+  renderControls();
+
+  const m = calcMetrics();
+  $('params').textContent = m.tot.toLocaleString('en-US');
+  $('memEst').textContent = m.memStr;
+
+  const w = warnings();
+  $('warn').classList.toggle('hidden', !w.length);
+  $('warn').innerHTML = w.map(x => `<div>⚠ ${esc(x)}</div>`).join('');
+
+  drawNet(m.sizes);
+  $('code').innerHTML = hl(getCode());
+}
+
+// --- SAVED DESIGNS & JSON IMPORT/EXPORT ---
+function savedList() {
+  try { return JSON.parse(localStorage.getItem('dnn_designs_v2') || '[]'); }
+  catch (e) { return []; }
+}
+
+function renderSaved() {
+  const list = savedList();
+  $('saved').innerHTML = list.length ? list.map((d, i) => `
+    <div class="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-[#0f0f11] p-2.5">
+      <span class="min-w-0 truncate text-zinc-200">${esc(d.name)}</span>
+      <span class="flex gap-1.5 shrink-0">
+        <button class="btn !py-1" data-load="${i}">Load</button>
+        <button class="btn !py-1 hover:!border-red-500 hover:!text-red-400" data-del="${i}">×</button>
+      </span>
+    </div>`).join('') : '<div class="text-zinc-500">Nothing saved yet.</div>';
+}
+
+function saveDesign() {
+  const m = calcMetrics();
+  const name = `[${S.fw.toUpperCase()}] ${TASKS[S.task].name}: ${m.sizes.join(' → ')} (${m.tot.toLocaleString()} params)`;
+  const list = savedList();
+  list.unshift({ name, state: JSON.parse(JSON.stringify(S)) });
+  try { localStorage.setItem('dnn_designs_v2', JSON.stringify(list.slice(0, 12))); } catch (e) {}
+  renderSaved();
+}
+
+async function copyCode() {
+  const t = getCode();
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) {
+    const a = document.createElement('textarea');
+    a.value = t;
+    document.body.appendChild(a);
+    a.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    a.remove();
+  }
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// --- EVENT DELEGATION ---
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-t],[data-rm],[data-up],[data-dn],[data-load],[data-del],[data-preset],[data-fw]');
+  if (!t) return;
+  const d = t.dataset;
+
+  if (d.t) return setTask(d.t);
+
+  if (d.preset && PRESETS[d.preset]) {
+    const fwKeep = S.fw;
+    Object.assign(S, JSON.parse(JSON.stringify(PRESETS[d.preset])));
+    S.fw = fwKeep;
+    render();
+    triggerForwardPass();
+    return;
+  }
+
+  if (d.fw) {
+    S.fw = d.fw;
+    document.querySelectorAll('[data-fw]').forEach(b => b.classList.toggle('active', b.dataset.fw === S.fw));
+    $('code').innerHTML = hl(getCode());
+    return;
+  }
+
+  if (d.rm !== undefined) S.layers.splice(+d.rm, 1);
+  if (d.up !== undefined && +d.up > 0) {
+    const i = +d.up;
+    [S.layers[i - 1], S.layers[i]] = [S.layers[i], S.layers[i - 1]];
+  }
+  if (d.dn !== undefined && +d.dn < S.layers.length - 1) {
+    const i = +d.dn;
+    [S.layers[i + 1], S.layers[i]] = [S.layers[i], S.layers[i + 1]];
+  }
+  if (d.load !== undefined) {
+    Object.assign(S, JSON.parse(JSON.stringify(savedList()[+d.load].state)));
+    document.querySelectorAll('[data-fw]').forEach(b => b.classList.toggle('active', b.dataset.fw === S.fw));
+  }
+  if (d.del !== undefined) {
+    const l = savedList();
+    l.splice(+d.del, 1);
+    try { localStorage.setItem('dnn_designs_v2', JSON.stringify(l)); } catch (_) {}
+    return renderSaved();
+  }
+  render();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.u !== undefined) S.layers[+d.u].u = Math.max(1, Math.min(2048, +t.value || 1));
+  else if (d.a !== undefined) S.layers[+d.a].a = t.value;
+  else if (d.bn !== undefined) S.layers[+d.bn].bn = t.checked;
+  else if (d.drop !== undefined) S.layers[+d.drop].drop = parseFloat(t.value);
+  else if (t.id === 'inputs') S.inputs = Math.max(1, +t.value || 1);
+  else if (t.id === 'classes') S.classes = Math.max(3, +t.value || 3);
+  else if (t.id === 'outAct') S.outAct = t.value;
+  else if (t.id === 'opt') S.opt = t.value;
+  else if (t.id === 'lr') S.lr = Math.max(0.000001, parseFloat(t.value) || 0.001);
+  else if (t.id === 'loss') S.loss = t.value;
+  else if (t.id === 'epochs') S.epochs = Math.max(1, +t.value || 1);
+  else if (t.id === 'batch') S.batch = Math.max(1, +t.value || 1);
+  else return;
+  render();
+});
+
+$('add').onclick = () => {
+  S.layers.push({ u: 8, a: 'relu', drop: 0, bn: false });
+  render();
+};
+setTimeout(triggerForwardPass, 600);
+setInterval(() => { if (!document.hidden && !RM) triggerForwardPass(); }, 2400);
+$('savedBtn').onclick = e => { e.stopPropagation(); $('savedPanel').classList.toggle('hidden'); };
+document.addEventListener('click', e => { if (!e.target.closest('#savedPanel, #savedBtn')) $('savedPanel').classList.add('hidden'); });
+$('codeStrip').onclick = () => document.body.classList.add('code-open');
+$('expandCode').onclick = () => document.body.classList.remove('code-open');
+$('save').onclick = saveDesign;
+$('copy').onclick = copyCode;
+$('downloadPy').onclick = () => {
+  downloadFile(`dnn_${S.fw}_model.py`, getCode(), 'text/x-python');
+};
+$('exportJson').onclick = () => {
+  downloadFile('dnn_architecture.json', JSON.stringify(S, null, 2), 'application/json');
+};
+$('importJsonBtn').onclick = () => $('importJsonFile').click();
+$('importJsonFile').onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (parsed && Array.isArray(parsed.layers)) {
+        Object.assign(S, parsed);
+        document.querySelectorAll('[data-fw]').forEach(b => b.classList.toggle('active', b.dataset.fw === S.fw));
+        render();
+      }
+    } catch (_) {
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+};
+
+render();
+renderSaved();
+setTimeout(triggerForwardPass, 400);
+</script>
+</body>
+</html>

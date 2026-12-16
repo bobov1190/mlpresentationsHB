@@ -1,0 +1,280 @@
+{
+ "words": [
+  " king",
+  " man",
+  " woman",
+  " queen"
+ ],
+ "xy": [
+  [
+   -1.444,
+   -1.482
+  ],
+  [
+   1.833,
+   -0.853
+  ],
+  [
+   1.494,
+   1.131
+  ],
+  [
+   -1.884,
+   1.203
+  ]
+ ],
+ "var2": 0.882,
+ "cos_arrows": 0.417,
+ "cos_arrows2": 0.653,
+ "cos_wm_q_vs_rand": null,
+ "gpt2": {
+  " king": {
+   "query": " king -  man +  woman",
+   "top": [
+    [
+     " queen",
+     0.709
+    ],
+    [
+     " princess",
+     0.605
+    ],
+    [
+     " Queen",
+     0.596
+    ],
+    [
+     " kings",
+     0.593
+    ],
+    [
+     "Queen",
+     0.572
+    ],
+    [
+     " King",
+     0.539
+    ],
+    [
+     " monarch",
+     0.525
+    ],
+    [
+     " queens",
+     0.519
+    ]
+   ],
+   "want": " queen",
+   "want_cos": 0.709,
+   "want_rank": 1,
+   "cos_king_queen": 0.657
+  },
+  " Paris": {
+   "query": " Paris -  France +  Italy",
+   "top": [
+    [
+     "Paris",
+     0.625
+    ],
+    [
+     "Italy",
+     0.608
+    ],
+    [
+     " Italian",
+     0.607
+    ],
+    [
+     " Milan",
+     0.606
+    ],
+    [
+     " Rome",
+     0.58
+    ],
+    [
+     "Italian",
+     0.569
+    ],
+    [
+     " Venice",
+     0.543
+    ],
+    [
+     " Italians",
+     0.542
+    ]
+   ],
+   "want": " Rome",
+   "want_cos": 0.58,
+   "want_rank": 5,
+   "cos_king_queen": 0.485
+  },
+  " bigger": {
+   "query": " bigger -  big +  small",
+   "top": [
+    [
+     " smaller",
+     0.797
+    ],
+    [
+     " larger",
+     0.762
+    ],
+    [
+     "small",
+     0.608
+    ],
+    [
+     " tiny",
+     0.598
+    ],
+    [
+     "Small",
+     0.592
+    ],
+    [
+     " Small",
+     0.565
+    ],
+    [
+     " greater",
+     0.559
+    ],
+    [
+     " shorter",
+     0.534
+    ]
+   ],
+   "want": " smaller",
+   "want_cos": 0.797,
+   "want_rank": 1,
+   "cos_king_queen": 0.74
+  }
+ },
+ "qwen": {
+  " king": {
+   "query": " king -  man +  woman",
+   "top": [
+    [
+     " queen",
+     0.652
+    ],
+    [
+     "King",
+     0.564
+    ],
+    [
+     " King",
+     0.561
+    ],
+    [
+     " kings",
+     0.56
+    ],
+    [
+     "queen",
+     0.543
+    ],
+    [
+     "Queen",
+     0.537
+    ],
+    [
+     " KING",
+     0.536
+    ],
+    [
+     " Queen",
+     0.496
+    ]
+   ],
+   "want": " queen",
+   "want_cos": 0.652,
+   "want_rank": 1,
+   "cos_king_queen": 0.635
+  },
+  " Paris": {
+   "query": " Paris -  France +  Italy",
+   "top": [
+    [
+     "Paris",
+     0.495
+    ],
+    [
+     "Italy",
+     0.47
+    ],
+    [
+     " Italian",
+     0.446
+    ],
+    [
+     "巴黎",
+     0.427
+    ],
+    [
+     " Italians",
+     0.408
+    ],
+    [
+     "意大利",
+     0.394
+    ],
+    [
+     "Italian",
+     0.394
+    ],
+    [
+     " Milan",
+     0.358
+    ]
+   ],
+   "want": " Rome",
+   "want_cos": 0.304,
+   "want_rank": 14,
+   "cos_king_queen": 0.244
+  },
+  " bigger": {
+   "query": " bigger -  big +  small",
+   "top": [
+    [
+     " smaller",
+     0.767
+    ],
+    [
+     " larger",
+     0.661
+    ],
+    [
+     "small",
+     0.642
+    ],
+    [
+     " Small",
+     0.605
+    ],
+    [
+     "Small",
+     0.604
+    ],
+    [
+     " Larger",
+     0.561
+    ],
+    [
+     " tiny",
+     0.556
+    ],
+    [
+     " SMALL",
+     0.54
+    ]
+   ],
+   "want": " smaller",
+   "want_cos": 0.767,
+   "want_rank": 1,
+   "cos_king_queen": 0.611
+  }
+ }
+}

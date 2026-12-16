@@ -1,0 +1,686 @@
+{
+ "cfg": {
+  "gpt2": {
+   "vocab_size": 50257,
+   "n_positions": 1024,
+   "max_position_embeddings": null,
+   "n_layer": 12,
+   "num_hidden_layers": null,
+   "n_embd": 768,
+   "hidden_size": null,
+   "n_head": 12,
+   "num_attention_heads": null,
+   "num_key_value_heads": null,
+   "intermediate_size": null,
+   "n_inner": null,
+   "tie_word_embeddings": true
+  },
+  "qwen": {
+   "vocab_size": 151936,
+   "n_positions": null,
+   "max_position_embeddings": 32768,
+   "n_layer": null,
+   "num_hidden_layers": 24,
+   "n_embd": null,
+   "hidden_size": 896,
+   "n_head": null,
+   "num_attention_heads": 14,
+   "num_key_value_heads": 2,
+   "intermediate_size": 4864,
+   "n_inner": null,
+   "tie_word_embeddings": true
+  }
+ },
+ "tok_len": {
+  "gpt2": 50257,
+  "qwen": 151665
+ },
+ "params": {
+  "gpt2": 124439808,
+  "qwen": 494032768
+ },
+ "topk": {
+  "gpt2": {
+   "The capital of Uzbekistan is": [
+    [
+     " the",
+     0.0782
+    ],
+    [
+     " a",
+     0.0734
+    ],
+    [
+     " home",
+     0.0567
+    ],
+    [
+     " now",
+     0.0546
+    ],
+    [
+     " located",
+     0.0434
+    ],
+    [
+     " known",
+     0.0328
+    ],
+    [
+     " also",
+     0.0314
+    ],
+    [
+     " in",
+     0.0228
+    ],
+    [
+     " not",
+     0.0187
+    ],
+    [
+     " one",
+     0.0183
+    ]
+   ],
+   "The cat sat on the": [
+    [
+     " floor",
+     0.0764
+    ],
+    [
+     " bed",
+     0.0653
+    ],
+    [
+     " couch",
+     0.0541
+    ],
+    [
+     " ground",
+     0.0521
+    ],
+    [
+     " edge",
+     0.0478
+    ],
+    [
+     " bench",
+     0.0316
+    ],
+    [
+     " table",
+     0.0315
+    ],
+    [
+     " sofa",
+     0.0288
+    ],
+    [
+     " other",
+     0.0199
+    ],
+    [
+     " back",
+     0.019
+    ]
+   ],
+   "Once upon a time": [
+    [
+     ",",
+     0.4269
+    ],
+    [
+     " the",
+     0.0646
+    ],
+    [
+     " I",
+     0.0406
+    ],
+    [
+     " he",
+     0.0369
+    ],
+    [
+     " there",
+     0.0294
+    ],
+    [
+     " in",
+     0.0276
+    ],
+    [
+     " it",
+     0.0234
+    ],
+    [
+     " when",
+     0.0229
+    ],
+    [
+     " of",
+     0.0227
+    ],
+    [
+     " they",
+     0.0175
+    ]
+   ]
+  },
+  "qwen": {
+   "The capital of Uzbekistan is": [
+    [
+     " __",
+     0.2542
+    ],
+    [
+     " located",
+     0.105
+    ],
+    [
+     " the",
+     0.1049
+    ],
+    [
+     " ____",
+     0.0864
+    ],
+    [
+     " (",
+     0.0392
+    ],
+    [
+     "\n",
+     0.0278
+    ],
+    [
+     " capital",
+     0.0193
+    ],
+    [
+     " a",
+     0.0175
+    ],
+    [
+     " T",
+     0.0168
+    ],
+    [
+     ":\n\n",
+     0.0149
+    ]
+   ],
+   "The cat sat on the": [
+    [
+     " mat",
+     0.8426
+    ],
+    [
+     " cat",
+     0.0247
+    ],
+    [
+     " fence",
+     0.011
+    ],
+    [
+     "\n",
+     0.0094
+    ],
+    [
+     " window",
+     0.0046
+    ],
+    [
+     " green",
+     0.0045
+    ],
+    [
+     " ",
+     0.0043
+    ],
+    [
+     " moon",
+     0.0043
+    ],
+    [
+     " l",
+     0.0031
+    ],
+    [
+     " ____",
+     0.0027
+    ]
+   ],
+   "Once upon a time": [
+    [
+     ",",
+     0.4935
+    ],
+    [
+     "，",
+     0.1267
+    ],
+    [
+     " in",
+     0.1181
+    ],
+    [
+     " there",
+     0.0898
+    ],
+    [
+     " a",
+     0.0297
+    ],
+    [
+     " I",
+     0.0162
+    ],
+    [
+     " ,",
+     0.0121
+    ],
+    [
+     " the",
+     0.0054
+    ],
+    [
+     " when",
+     0.0052
+    ],
+    [
+     "\n",
+     0.0044
+    ]
+   ]
+  }
+ },
+ "gen": {
+  "gpt2": {
+   "The capital of Uzbekistan is": " the capital of the country's second largest city, Kras",
+   "The cat sat on the": " floor, and the cat was still asleep.\n\n\"",
+   "Once upon a time": ", the world was a place of great beauty and great danger"
+  },
+  "qwen": {
+   "The capital of Uzbekistan is": " ____\nA. Tashkent\nB. B",
+   "The cat sat on the": " mat. The cat sat on the mat. The cat sat",
+   "Once upon a time": ", there was a little girl named Lily. She loved to"
+  }
+ },
+ "tokenize": {
+  "gpt2": {
+   "Tashkent is the capital of Uzbekistan.": [
+    [
+     "T",
+     "ash",
+     "k",
+     "ent",
+     " is",
+     " the",
+     " capital",
+     " of",
+     " Uzbek",
+     "istan",
+     "."
+    ],
+    [
+     51,
+     1077,
+     74,
+     298,
+     318,
+     262,
+     3139,
+     286,
+     42619,
+     4103,
+     13
+    ]
+   ],
+   "Toshkent - O'zbekiston poytaxti.": [
+    [
+     "T",
+     "osh",
+     "k",
+     "ent",
+     " -",
+     " O",
+     "'",
+     "zbek",
+     "iston",
+     " p",
+     "oy",
+     "ta",
+     "xt",
+     "i",
+     "."
+    ],
+    [
+     51,
+     3768,
+     74,
+     298,
+     532,
+     440,
+     6,
+     40413,
+     36363,
+     279,
+     726,
+     8326,
+     742,
+     72,
+     13
+    ]
+   ],
+   "Ташкент — столица Узбекистана.": [
+    [
+     "�",
+     "�",
+     "а",
+     "�",
+     "�",
+     "к",
+     "е",
+     "н",
+     "т",
+     " —",
+     " ",
+     "с",
+     "т",
+     "о�",
+     "�",
+     "и",
+     "�",
+     "�",
+     "а",
+     " �",
+     "�",
+     "�",
+     "�",
+     "�",
+     "�",
+     "е",
+     "к",
+     "и",
+     "с",
+     "т",
+     "а",
+     "н",
+     "а",
+     "."
+    ],
+    [
+     140,
+     95,
+     16142,
+     141,
+     230,
+     31583,
+     16843,
+     22177,
+     20375,
+     851,
+     220,
+     21727,
+     20375,
+     25443,
+     119,
+     18849,
+     141,
+     228,
+     16142,
+     12466,
+     96,
+     140,
+     115,
+     140,
+     109,
+     16843,
+     31583,
+     18849,
+     21727,
+     20375,
+     16142,
+     22177,
+     16142,
+     13
+    ]
+   ],
+   "unbelievably": [
+    [
+     "un",
+     "bel",
+     "iev",
+     "ably"
+    ],
+    [
+     403,
+     6667,
+     11203,
+     1346
+    ]
+   ],
+   "ChatGPT": [
+    [
+     "Chat",
+     "G",
+     "PT"
+    ],
+    [
+     30820,
+     38,
+     11571
+    ]
+   ]
+  },
+  "qwen": {
+   "Tashkent is the capital of Uzbekistan.": [
+    [
+     "T",
+     "ash",
+     "k",
+     "ent",
+     " is",
+     " the",
+     " capital",
+     " of",
+     " Uzbek",
+     "istan",
+     "."
+    ],
+    [
+     51,
+     988,
+     74,
+     306,
+     374,
+     279,
+     6722,
+     315,
+     89859,
+     8944,
+     13
+    ]
+   ],
+   "Toshkent - O'zbekiston poytaxti.": [
+    [
+     "T",
+     "osh",
+     "k",
+     "ent",
+     " -",
+     " O",
+     "'",
+     "zbek",
+     "iston",
+     " p",
+     "oy",
+     "tax",
+     "ti",
+     "."
+    ],
+    [
+     51,
+     9267,
+     74,
+     306,
+     481,
+     506,
+     6,
+     75013,
+     58819,
+     281,
+     2253,
+     17616,
+     10251,
+     13
+    ]
+   ],
+   "Ташкент — столица Узбекистана.": [
+    [
+     "Т",
+     "аш",
+     "к",
+     "ент",
+     " —",
+     " стол",
+     "и",
+     "ца",
+     " У",
+     "з",
+     "б",
+     "ек",
+     "ист",
+     "ана",
+     "."
+    ],
+    [
+     33995,
+     50695,
+     4793,
+     18673,
+     1959,
+     130297,
+     1802,
+     86894,
+     58742,
+     8959,
+     9923,
+     14949,
+     34011,
+     130359,
+     13
+    ]
+   ],
+   "unbelievably": [
+    [
+     "un",
+     "belie",
+     "vably"
+    ],
+    [
+     359,
+     31798,
+     88134
+    ]
+   ],
+   "ChatGPT": [
+    [
+     "Chat",
+     "G",
+     "PT"
+    ],
+    [
+     15672,
+     38,
+     2828
+    ]
+   ]
+  }
+ },
+ "steps": [
+  [
+   "The cat sat on the",
+   [
+    [
+     " floor",
+     0.0764
+    ],
+    [
+     " bed",
+     0.0653
+    ],
+    [
+     " couch",
+     0.0541
+    ]
+   ]
+  ],
+  [
+   "The cat sat on the floor",
+   [
+    [
+     ",",
+     0.2613
+    ],
+    [
+     " and",
+     0.1218
+    ],
+    [
+     " of",
+     0.0865
+    ]
+   ]
+  ],
+  [
+   "The cat sat on the floor,",
+   [
+    [
+     " and",
+     0.0478
+    ],
+    [
+     " his",
+     0.042
+    ],
+    [
+     " her",
+     0.037
+    ]
+   ]
+  ],
+  [
+   "The cat sat on the floor, and",
+   [
+    [
+     " the",
+     0.1277
+    ],
+    [
+     " he",
+     0.0467
+    ],
+    [
+     " his",
+     0.0446
+    ]
+   ]
+  ]
+ ],
+ "eos": {
+  "gpt2": "<|endoftext|>",
+  "qwen": "<|endoftext|>"
+ },
+ "special_qwen": [
+  "<|endoftext|>",
+  "<|im_start|>",
+  "<|im_end|>",
+  "<|object_ref_start|>",
+  "<|object_ref_end|>",
+  "<|box_start|>"
+ ]
+}

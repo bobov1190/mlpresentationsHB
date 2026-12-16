@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ML recap: GPT, CNN, RNN</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--a:#4fd1c5;--serif:'Instrument Serif',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#04060a;color:#e9edf2;font:400 16px Inter,system-ui,sans-serif}
+#bg{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--a) 16%,#0b111a),#04060a 70%);transition:background 1s}
+#floor{position:fixed;left:-50%;right:-50%;bottom:0;height:55vh;transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%;background:linear-gradient(var(--a) 1px,transparent 1px) 0 0/100% 60px,linear-gradient(90deg,var(--a) 1px,transparent 1px) 0 0/60px 100%;opacity:.16;animation:fl 2.4s linear infinite;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+@keyframes fl{to{background-position:0 60px,0 0}}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75))}
+#grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr .7s steps(5) infinite}
+@keyframes gr{20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+#st{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8vh 7vw;z-index:5}
+#st small{font:italic clamp(20px,2vw,32px) var(--serif);color:var(--a);animation:up .7s both}
+#st h1{font:400 clamp(40px,6.2vw,104px)/1.02 var(--serif);margin:.5vh 0 3.5vh;animation:zoom 1.4s cubic-bezier(.2,.7,.2,1) both}
+#st.big h1{font-size:clamp(52px,10vw,170px)}
+@keyframes zoom{from{transform:scale(1.18);letter-spacing:.08em;filter:blur(14px);opacity:0}to{transform:none;filter:none;opacity:1}}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.r{animation:up .8s var(--d,.3s) cubic-bezier(.2,.7,.2,1) both}
+p{font-size:clamp(17px,1.9vw,30px);line-height:1.4;color:#a8b2bf;max-width:36em}
+.note{margin-top:4vh;color:#cfd6df;border-left:3px solid var(--a);padding-left:1.2em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2vw}
+.card{border:1px solid var(--a);border-radius:16px;padding:3vh 2vw;background:rgba(8,12,18,.7);box-shadow:0 0 60px color-mix(in srgb,var(--a) 22%,transparent)}
+.card b{display:block;font:400 clamp(40px,5vw,84px) var(--serif);color:var(--a)}.card i{display:block;font:italic 1.5em var(--serif);margin:.4em 0}.card span{color:#a8b2bf;font-size:1.1em}
+.flow{display:flex;flex-wrap:wrap;gap:1.2vh 1vw}
+.chip{flex:1 1 150px;max-width:230px;border:1px solid #2a3644;border-radius:12px;padding:1.6vh 1vw;background:rgba(8,12,18,.7);transition:all .35s}
+.chip b{display:block;font:600 clamp(14px,1.4vw,22px) Inter;margin-bottom:4px}.chip span{font:clamp(11px,1vw,15px) var(--mono);color:#8b96a5}
+.chip.hot{border-color:var(--a);background:color-mix(in srgb,var(--a) 20%,#080c12);transform:translateY(-6px) scale(1.04);box-shadow:0 10px 40px color-mix(in srgb,var(--a) 35%,transparent)}
+.chip.hot b{color:var(--a)}
+ul{list-style:none;counter-reset:s;max-width:38em}li{counter-increment:s;position:relative;padding-left:2em;margin:2vh 0;font-size:clamp(17px,2vw,32px);line-height:1.35}
+li::before{content:counter(s);position:absolute;left:0;font:italic 1.5em/1 var(--serif);color:var(--a)}
+table{border-collapse:collapse;font-size:clamp(13px,1.45vw,23px);width:100%}th,td{text-align:left;padding:1.3vh 1vw;border-bottom:1px solid #1d2733}
+th{font:400 clamp(24px,2.8vw,46px) var(--serif)}td:first-child{color:#7f8996;font-family:var(--mono);font-size:.8em}
+#ans{margin-top:4vh;font:400 clamp(20px,2.6vw,42px)/1.3 var(--serif);color:var(--a);max-width:30em;opacity:0;transform:translateY(20px);transition:all .6s}#ans.on{opacity:1;transform:none}
+.q{font:400 clamp(28px,3.8vw,64px)/1.15 var(--serif);color:#eef2f6;max-width:22em}
+#bar{position:fixed;z-index:20;left:0;top:0;height:3px;background:var(--a);transition:width .5s;box-shadow:0 0 12px var(--a)}
+#cnt{position:fixed;z-index:20;right:3vw;bottom:2.4vh;font:13px var(--mono);color:#6a7482}
+#curtain{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;transition:opacity 1.2s}#curtain.gone{opacity:0;pointer-events:none}
+#curtain b{font:400 clamp(40px,7vw,110px)/1.05 var(--serif)}#curtain span{font:italic clamp(16px,2vw,28px) var(--serif);color:#4fd1c5;margin-top:22px}
+body.idle{cursor:none}
+</style></head><body>
+<div id="bg"></div><div id="floor"></div><div id="vig"></div><div id="bar"></div><div id="st"></div><div id="cnt"></div><div id="grain"></div>
+<div id="curtain"><b>Lights off.</b><span>Recap time. Click to start</span></div>
+<script>
+const A={g:'#4fd1c5',c:'#f59e0b',r:'#a78bfa',x:'#e9edf2'};
+const QA=[['What is the difference between data and parameters?','Data changes with every input: ids, vectors, scores. Parameters are learned once: tables, filters, W matrices.'],
+['Why divide the scores by &radic;d in attention?','Dot products grow with d. Scaling keeps softmax from saturating into one hard pick.'],
+['What does the causal mask do?','Blocks attention to future tokens, so the model cannot cheat while predicting.'],
+['Why use pooling in a CNN?','It halves the map, keeps the strongest response, and makes small shifts matter less.'],
+['Maps go 28&rarr;14&rarr;7, channels 16&rarr;32. What is the flatten size?','32 &times; 7 &times; 7 = 1568 numbers into the linear layer.'],
+['What makes an RNN recurrent?','h<sub>t</sub> depends on h<sub>t-1</sub>: the same weights are reused at every time step.'],
+['Why do plain RNNs forget?','Gradients are multiplied at every step and shrink: vanishing gradients.'],
+['How does an LSTM fix it?','A cell state highway updated mostly by addition, steered by forget, input and output gates.'],
+['Why did transformers win over RNNs?','Parallel training and a one-step path between any two tokens. The price: attention costs n&sup2;.'],
+['What is the training target for next-token prediction?','The same text shifted by one position. Loss is cross-entropy.']];
+const D=[
+{c:'x',k:'Recap',h:'Three models,<br>one recipe',p:'GPT reads text. CNN reads images. RNN reads sequences. Press the right arrow to go.',big:1},
+{c:'x',k:'The map',h:'Which data, which model?',cards:[['GPT','Text, attention','Every token looks at all earlier tokens','g'],['CNN','Images, filters','A small filter slides over space','c'],['RNN','Sequences, memory','A hidden state carried through time','r']]},
+{c:'x',k:'The shared recipe',h:'All three learn the same way',flow:[['Data in','x, y'],['Model','parameters'],['Scores','logits'],['Loss','cross-entropy'],['Backprop','gradients'],['Update','Adam / AdamW']],note:'Parameters are learned once. Data is recomputed for every input. This loop is identical in all three.'},
+{c:'g',k:'GPT',h:'Predict the next token',flow:[['Text','The cat sat on the'],['Tokenizer','ids (T)'],['Embeddings','(T, d) + position'],['Attention','look back, masked'],['MLP','think per token'],['&times; N blocks','residual + LayerNorm'],['Logits','(50,257)'],['Softmax','pick: floor']],note:'Attention mixes tokens. The MLP transforms each one. Residuals keep the signal alive.'},
+{c:'g',k:'GPT: remember',h:'Four things to say out loud',bul:['Q asks, K offers, V is handed over: softmax(QK<sup>T</sup>/&radic;d)V','Causal mask: no peeking at the future','Training sees all positions at once: parallel and fast','Generation is one token at a time; temperature sets the randomness']},
+{c:'c',k:'CNN',h:'Find patterns in space',flow:[['Image','(1, 28, 28)'],['Conv + ReLU','(16, 28, 28)'],['Max-pool','(16, 14, 14)'],['Conv + ReLU','(32, 14, 14)'],['Max-pool','(32, 7, 7)'],['Flatten','1568'],['Linear','10 scores'],['Softmax','digit: 7']],note:'Early layers see edges. Deeper layers combine them into shapes. Same filter everywhere: few parameters.'},
+{c:'c',k:'CNN: remember',h:'Four things to say out loud',bul:['A filter is a small grid of weights; slide, multiply, sum = feature map','ReLU keeps positive responses; pooling shrinks the map','Weight sharing: one filter is reused at every position','Output shape: (out + 2&middot;pad &minus; k) / stride + 1']},
+{c:'r',k:'RNN',h:'Carry memory through time',flow:[['Char','h, e, l, l'],['One-hot / embed','(V) &rarr; (H)'],['h<sub>t</sub> = tanh(&hellip;)','x&middot;Wxh + h&middot;Whh'],['Logits','(V) each step'],['Softmax','next: o'],['LSTM upgrade','cell state c + gates']],note:'The same cell is copied through time. Backprop flows backwards through every step.'},
+{c:'r',k:'RNN: remember',h:'Four things to say out loud',bul:['Hidden state h is the memory; it is the only thing passed forward','Same Wxh and Whh at every step: that is recurrence','Long sequences: gradients vanish, so early info is lost','LSTM: forget, input, output gates plus a cell state highway']},
+{c:'x',k:'Compare',h:'Side by side',table:[['','<span style="color:#4fd1c5">GPT</span>','<span style="color:#f59e0b">CNN</span>','<span style="color:#a78bfa">RNN</span>'],['Input','Token ids','Pixel grid','Sequence steps'],['Core trick','Attention','Conv filters + pooling','Hidden state'],['Mixes info by','Every token to every token','Neighbouring pixels','Step to step'],['Parallel training','Yes','Yes','No, sequential'],['Weak spot','Cost grows as n&sup2;','Local view, needs depth','Forgets long range']]},
+...QA.map((x,i)=>({c:['g','c','r'][i%3],k:'Rapid fire '+(i+1)+' / 10',q:x[0],a:x[1]})),
+{c:'x',k:'Done',h:'Space, time and attention',p:'CNN slides filters over space. RNN carries memory through time. GPT lets every token look back at every other. Same learning loop under all of them.',big:1}];
+const $=i=>document.getElementById(i);let cur=-1,rev=0,started=false,hot,ac,out,noise,on=true;
+function go(n){
+ n=Math.max(0,Math.min(D.length-1,n));cur=n;rev=0;const d=D[n];document.body.style.setProperty('--a',A[d.c]);
+ let h=`<small>${d.k}</small>`+(d.h?`<h1>${d.h}</h1>`:'');
+ if(d.p)h+=`<p class="r">${d.p}</p>`;
+ if(d.q)h+=`<div class="q r">${d.q}</div><div id="ans">${d.a}</div>`;
+ if(d.cards)h+='<div class="cards">'+d.cards.map((c,i)=>`<div class="card r" style="--d:${.3+i*.2}s;--a:${A[c[3]]}"><b>${c[0]}</b><i>${c[1]}</i><span>${c[2]}</span></div>`).join('')+'</div>';
+ if(d.flow)h+='<div class="flow">'+d.flow.map((f,i)=>`<div class="chip r" style="--d:${.3+i*.12}s"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')+'</div>';
+ if(d.bul)h+='<ul>'+d.bul.map((x,i)=>`<li class="r" style="--d:${.4+i*.3}s">${x}</li>`).join('')+'</ul>';
+ if(d.table)h+='<table class="r">'+d.table.map((r,i)=>'<tr>'+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')+'</tr>').join('')+'</table>';
+ if(d.note)h+=`<p class="note r" style="--d:1.6s">${d.note}</p>`;
+ $('st').className=d.big?'big':'';$('st').innerHTML=h;
+ clearInterval(hot);const ch=[...document.querySelectorAll('.chip')];if(ch.length){let i=0;hot=setInterval(()=>{ch.forEach((c,j)=>c.classList.toggle('hot',j===i));i=(i+1)%(ch.length+1)},650)}
+ $('bar').style.width=(n+1)/D.length*100+'%';$('cnt').textContent=String(n+1).padStart(2,'0')+' / '+D.length;scene()}
+const next=()=>{if(D[cur].q&&!rev){rev=1;$('ans').classList.add('on');if(ac&&on)tone(660,990,0,.5,.1);return}go(cur+1)},prev=()=>go(cur-1);
+function start(){started=true;$('curtain').classList.add('gone');const f=document.documentElement.requestFullscreen;if(f&&!document.fullscreenElement)f.call(document.documentElement).catch(()=>{});init();go(0)}
+$('curtain').onclick=e=>{e.stopPropagation();start()};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!started){e.preventDefault();start();return}
+ if(['arrowright',' ','pagedown','enter'].includes(k)){e.preventDefault();next()}else if(['arrowleft','pageup','backspace'].includes(k))prev();
+ else if(k==='f')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+ else if(k==='m'){on=!on;if(out)out.gain.value=on?.7:0}});
+addEventListener('click',()=>{if(started)next()});
+let sx=0,sy=0;addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy)){dx<0?next():prev()}},{passive:true});
+let it;addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>document.body.classList.add('idle'),2500)});
+/* sound: dark pad + whoosh per slide, M toggles */
+function init(){if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();out=ac.createGain();out.gain.value=on?.7:0;
+ const cp=ac.createDynamicsCompressor();out.connect(cp);cp.connect(ac.destination);noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const lp=ac.createBiquadFilter(),pad=ac.createGain();lp.type='lowpass';lp.frequency.value=260;pad.gain.value=.045;lp.connect(pad);pad.connect(out);
+ [55,55.4,82.4,110.3].forEach(f=>{const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;o.connect(lp);o.start()})}
+function env(at,dur,vol,att){const g=ac.createGain(),t=ac.currentTime+at;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(out);return g}
+function tone(f1,f2,at,dur,vol,type,att){const o=ac.createOscillator(),t=ac.currentTime+at;o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);o.connect(env(at,dur,vol,att||.01));o.start(t);o.stop(t+dur+.05)}
+function hiss(f1,f2,at,dur,vol){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),t=ac.currentTime+at;s.buffer=noise;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+dur);s.connect(f);f.connect(env(at,dur,vol,dur*.5));s.start(t);s.stop(t+dur+.05)}
+function scene(){if(!ac||!on)return;hiss(300,3000,0,.9,.22);tone(120,40,0,1.2,.45);if(D[cur].big)[220,277,330,440].forEach(f=>tone(f,f,.3,2.5,.05,'triangle',.3))}
+</script></body></html>
